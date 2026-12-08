@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Небо желаний — новогодние фонарики</title>
+
+<!-- Шрифты: элегантный serif для желаний + чистый sans-serif для интерфейса -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   БАЗА И СЦЕНА
+   ============================================================ */
+:root{
+  --night-1:#050810;
+  --night-2:#101a30;
+  --warm:#ffb35e;
+  --warm-bright:#ffd9a0;
+  --ui-glass:rgba(14, 22, 42, .58);
+  --ui-border:rgba(255,255,255,.09);
+}
+*{ margin:0; padding:0; box-sizing:border-box; }
+html,body{
+  width:100%; height:100%;
+  overflow:hidden;                 /* никаких горизонтальных скроллов */
+  background:var(--night-1);
+  font-family:'Manrope', -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+#sky{
+  position:fixed; inset:0;
+  width:100vw; height:100vh; height:100dvh;
+  display:block;
+  touch-action:manipulation;       /* без двойного тап-зума на канвасе */
+}
+
+/* Мягкое виньетирование поверх всего кадра */
+.vignette{
+  position:fixed; inset:0; pointer-events:none; z-index:2;
+  background:radial-gradient(120% 90% at 50% 42%,
+             transparent 55%, rgba(2,3,8,.55) 100%);
+}
+
+/* ============================================================
+   ЗАГОЛОВОК
+   ============================================================ */
+.title{
+  position:fixed; top:calc(18px + env(safe-area-inset-top));
+  left:24px; z-index:5; pointer-events:none;
+  color:#e8ecf6;
+}
+.title h1{
+  font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  font-weight:600; font-size:clamp(26px, 4.4vw, 44px);
+  letter-spacing:.06em; line-height:1.05;
+  text-shadow:0 0 26px rgba(255,190,110,.28), 0 2px 18px rgba(0,0,0,.6);
+}
+.title p{
+  margin-top:6px; font-size:clamp(11px, 1.6vw, 14px);
+  color:rgba(210,220,240,.62); letter-spacing:.04em;
+  max-width:min(560px, 88vw);
+}
+
+/* ============================================================
+   СООБЩЕНИЕ В НЕБЕ (пасхалка)
+   ============================================================ */
+.sky-message{
+  position:fixed; left:50%; top:24%;
+  transform:translate(-50%, 8px);
+  z-index:5; pointer-events:none;
+  font-family:'Cormorant Garamond', Georgia, serif;
+  font-style:italic; font-weight:600;
+  font-size:clamp(20px, 3.4vw, 34px);
+  letter-spacing:.08em; text-align:center;
+  color:var(--warm-bright);
+  text-shadow:0 0 18px rgba(255,190,110,.55), 0 0 60px rgba(255,160,70,.35), 0 2px 14px rgba(0,0,0,.55);
+  opacity:0; transition:opacity 1.6s ease, transform 1.6s ease;
+  width:max-content; max-width:90vw;
+}
+.sky-message.show{ opacity:1; transform:translate(-50%, 0); }
+
+/* ============================================================
+   ВСПЛЫВАЮЩАЯ ПОДСКАЗКА ЖЕЛАНИЯ
+   ============================================================ */
+.wish-bubble{
+  position:fixed; z-index:6; max-width:min(280px, 78vw);
+  transform:translate(-50%, calc(-100% - 18px)) scale(.85);
+  opacity:0; pointer-events:none;
+  transition:opacity .35s ease, transform .35s cubic-bezier(.2,1.4,.4,1);
+  background:linear-gradient(180deg, rgba(26,36,64,.94), rgba(16,24,46,.94));
+  border:1px solid rgba(255,190,120,.38);
+  border-radius:14px;
+  padding:12px 16px 13px;
+  box-shadow:0 10px 34px rgba(0,0,0,.5), 0 0 22px rgba(255,170,80,.14);
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+}
+.wish-bubble::after{                 /* хвостик-стрелка вниз */
+  content:''; position:absolute; left:50%; bottom:-7px;
+  width:12px; height:12px; transform:translateX(-50%) rotate(45deg);
+  background:rgba(18,26,50,.95);
+  border-right:1px solid rgba(255,190,120,.38);
+  border-bottom:1px solid rgba(255,190,120,.38);
+}
+.wish-bubble.show{ opacity:1; transform:translate(-50%, calc(-100% - 18px)) scale(1); }
+.wish-bubble .wish-text{
+  font-family:'Cormorant Garamond', Georgia, serif;
+  font-style:italic; font-weight:600;
+  font-size:clamp(17px, 2.6vw, 20px); line-height:1.35;
+  color:#ffe9c9;
+}
+.wish-bubble .wish-hint{
+  margin-top:6px; font-size:11px; letter-spacing:.06em;
+  color:rgba(220,190,150,.55);
+}
+
+/* ============================================================
+   ПАНЕЛЬ ЗАПУСКА
+   ============================================================ */
+.launch-bar{
+  position:fixed; left:50%; bottom:0; z-index:7;
+  transform:translateX(-50%);
+  width:min(560px, calc(100% - 20px));
+  margin-bottom:calc(14px + env(safe-area-inset-bottom));
+  background:var(--ui-glass);
+  border:1px solid var(--ui-border);
+  border-radius:20px;
+  padding:14px 16px 12px;
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  box-shadow:0 12px 44px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.05);
+}
+#wishInput{
+  width:100%;
+  min-height:44px; max-height:110px;
+  padding:11px 14px;
+  background:rgba(5,9,20,.55);
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:12px;
+  color:#eef1f8;
+  font-family:'Cormorant Garamond', Georgia, serif;
+  font-size:17px;                    /* >=16px: iOS не зумит поле */
+  line-height:1.4;
+  resize:none; outline:none;
+  transition:border-color .25s ease, box-shadow .25s ease;
+}
+#wishInput::placeholder{ color:rgba(200,210,235,.38); font-style:italic; }
+#wishInput:focus{
+  border-color:rgba(255,180,100,.45);
+  box-shadow:0 0 0 3px rgba(255,160,70,.12), 0 0 18px rgba(255,150,60,.10);
+}
+.bar-bottom{
+  display:flex; align-items:center; justify-content:space-between;
+  margin-top:10px; gap:12px;
+}
+#counter{
+  font-size:12px; letter-spacing:.08em;
+  color:rgba(200,210,235,.5); font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+#counter.limit{ color:#ffab5e; }
+
+#launchBtn{
+  position:relative; overflow:hidden;
+  flex:1; max-width:280px; height:48px;
+  border:none; border-radius:12px; cursor:pointer;
+  font-family:'Manrope', sans-serif; font-weight:700;
+  font-size:15px; letter-spacing:.10em;
+  color:#2b1503;
+  background:linear-gradient(180deg, #ffc06a 0%, #ff9a3c 55%, #f97e2b 100%);
+  box-shadow:0 6px 22px rgba(255,140,50,.35), 0 0 0 1px rgba(255,200,130,.35) inset;
+  transition:transform .12s ease, box-shadow .3s ease, filter .3s ease;
+  touch-action:manipulation;
+}
+#launchBtn:hover{ filter:brightness(1.06); box-shadow:0 8px 30px rgba(255,150,60,.5), 0 0 0 1px rgba(255,200,130,.4) inset; }
+#launchBtn:active{ transform:scale(.955); }
+/* Круговая «волна» при запуске фонарика */
+#launchBtn::after{
+  content:''; position:absolute; left:50%; top:50%;
+  width:0; height:0; border-radius:50%;
+  background:radial-gradient(circle, rgba(255,244,214,.85) 0%, rgba(255,200,120,0) 70%);
+  transform:translate(-50%,-50%); pointer-events:none;
+}
+#launchBtn.launching{ animation:launchPulse .7s ease; }
+#launchBtn.launching::after{ animation:ripple .7s ease-out; }
+@keyframes launchPulse{
+  0%{ box-shadow:0 6px 22px rgba(255,140,50,.35); }
+  35%{ box-shadow:0 6px 34px rgba(255,170,70,.85), 0 0 42px rgba(255,190,100,.6); }
+  100%{ box-shadow:0 6px 22px rgba(255,140,50,.35); }
+}
+@keyframes ripple{
+  0%{ width:10px; height:10px; opacity:1; }
+  100%{ width:340px; height:340px; opacity:0; }
+}
+
+/* Тряска панели, если поле пустое */
+.launch-bar.shake{ animation:shake .45s ease; }
+@keyframes shake{
+  0%,100%{ transform:translateX(-50%); }
+  20%{ transform:translateX(calc(-50% - 9px)); }
+  40%{ transform:translateX(calc(-50% + 8px)); }
+  60%{ transform:translateX(calc(-50% - 5px)); }
+  80%{ transform:translateX(calc(-50% + 3px)); }
+}
+
+/* Узкие экраны: крупные тап-зоны */
+@media (max-width:520px){
+  .title{ left:16px; right:16px; }
+  .launch-bar{ width:calc(100% - 16px); padding:12px 12px 10px; border-radius:18px; }
+  #wishInput{ min-height:58px; }        /* место для плейсхолдера в две строки */
+  #launchBtn{ max-width:none; height:50px; font-size:14px; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="sky"></canvas>
+<div class="vignette"></div>
+
+<header class="title">
+  <h1>Небо желаний</h1>
+  <p>Загадай — и фонарик унесёт его в зимнюю ночь. Нажми на фонарик, чтобы прочитать желание.</p>
+</header>
+
+<div class="sky-message" id="skyMessage">Небо слышит каждое желание</div>
+<div class="wish-bubble" id="wishBubble" role="tooltip"></div>
+
+<form class="launch-bar" id="launchBar" autocomplete="off">
+  <textarea id="wishInput" maxlength="50" rows="1"
+    placeholder="Например: пусть в новом году все будут здоровы…"
+    aria-label="Текст желания"></textarea>
+  <div class="bar-bottom">
+    <span id="counter">0 / 50</span>
+    <button id="launchBtn" type="submit">Запустить в небо</button>
+  </div>
+</form>
+
+<script>
+'use strict';
+/* ============================================================
+   «НЕБО ЖЕЛАНИЙ» — интерактивный арт-объект.
+   Чистый Vanilla JS + Canvas: вся сцена, физика полёта,
+   свечение и частицы рисуются на одном <canvas>.
+   ============================================================ */
+
+/* ---------- DOM ---------- */
+const canvas   = document.getElementById('sky');
+const ctx      = canvas.getContext('2d');
+const bar      = document.getElementById('launchBar');
+const input    = document.getElementById('wishInput');
+const counter  = document.getElementById('counter');
+const btn      = document.getElementById('launchBtn');
+const bubble   = document.getElementById('wishBubble');
+const skyMsg   = document.getElementById('skyMessage');
+
+/* ---------- Утилиты ---------- */
+const rand  = (a, b) => a + Math.random() * (b - a);
+const lerp  = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const uid   = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+/* Гладкий «шум» из суммы синусов — для турбулентности и мерцания */
+const snoise = (t, seed) =>
+  0.5 + 0.5 * (Math.sin(t * 1.1 + seed) * 0.6 + Math.sin(t * 2.37 + seed * 1.7) * 0.4);
+
+/* ---------- Состояние сцены ---------- */
+let W = 0, H = 0, DPR = 1;
+let baseSize = 28;                 // базовый размер фонарика, px
+let skyGrad = null;                // кешированный градиент неба
+let bgCanvas = null;               // офскрин: горы, лес, луна (статика)
+let stars = [], snowFar = [], snowNear = [], comets = [];
+let lanterns = [];                 // живые объекты-фонарики
+let nextCometAt = 4;               // сек, когда прилетит следующая комета
+let bubbleTimer = null;
+
+/* ---------- Хранилище localStorage ---------- */
+const STORE_KEY = 'skyWishes.v1';
+const MAX_LANTERNS = 48;           // потолок для производительности
+let store = loadStore();
+
+function loadStore(){
+  try{
+    const d = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (d && Array.isArray(d.wishes) && Number.isFinite(d.count)) return d;
+  }catch(e){ /* приватный режим и т.п. — работаем без сохранения */ }
+  return { count: 0, wishes: [] };
+}
+function saveStore(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(store)); }catch(e){}
+}
+
+/* Палитры бумаги: обычная и золотая (гигантский фонарь-пасхалка) */
+const PAL_NORM = { top:'#8f2d10', mid:'#d4571c', low:'#ff9e3e', hot:'#ffcf7a',
+                   rim:'#5a1a08', glow:'255,175,95' };
+const PAL_GOLD = { top:'#9a5a12', mid:'#d88a26', low:'#ffc35e', hot:'#ffe6a8',
+                   rim:'#5f3208', glow:'255,210,125' };
+
+/* ============================================================
+   РАЗМЕРЫ И СТАТИЧНЫЙ ФОН (горы / лес / луна)
+   ============================================================ */
+function resize(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = canvas.clientWidth;
+  H = canvas.clientHeight;
+  canvas.width  = Math.round(W * DPR);
+  canvas.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  baseSize = clamp(Math.min(W, H) * 0.050, 20, 36);
+
+  /* Градиент неба: глубокая ночь -> тёмно-синий у горизонта */
+  skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+  skyGrad.addColorStop(0.00, '#03050c');
+  skyGrad.addColorStop(0.45, '#0a1326');
+  skyGrad.addColorStop(0.78, '#101a30');
+  skyGrad.addColorStop(1.00, '#17223c');
+
+  buildBackground();
+  buildStars();
+  buildSnow();
+}
+
+/* Горы и еловый лес рисуются один раз в офскрин-канвас */
+function buildBackground(){
+  bgCanvas = document.createElement('canvas');
+  bgCanvas.width  = canvas.width;
+  bgCanvas.height = canvas.height;
+  const b = bgCanvas.getContext('2d');
+  b.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  const seed = rand(0, 100);                       // рельеф этой сессии
+  const ridge = (x, base, amp, f) =>               // плавный хребет из синусов
+    base - amp * (0.55 * Math.sin(x * f + seed)
+                + 0.30 * Math.sin(x * f * 2.3 + seed * 2.0)
+                + 0.15 * Math.sin(x * f * 4.7 + seed * 3.3) + 0.6);
+
+  /* Холодная дымка у горизонта */
+  const haze = b.createLinearGradient(0, H * 0.55, 0, H * 0.9);
+  haze.addColorStop(0, 'rgba(110,140,210,0)');
+  haze.addColorStop(1, 'rgba(110,140,210,0.10)');
+  b.fillStyle = haze; b.fillRect(0, H * 0.55, W, H * 0.35);
+
+  const drawRange = (base, amp, f, color) => {
+    b.beginPath();
+    b.moveTo(0, H);
+    for (let x = 0; x <= W; x += 6) b.lineTo(x, ridge(x, base, amp, f));
+    b.lineTo(W, H); b.closePath();
+    b.fillStyle = color; b.fill();
+  };
+  drawRange(H * 0.80, H * 0.10, 0.0035, '#0b1428');
+  drawRange(H * 0.88, H * 0.13, 0.0052, '#070c1c');
+
+  /* Ельник на ближнем хребте: силуэты-треугольники со снежными шапками */
+  const y0 = (x) => ridge(x, H * 0.88, H * 0.13, 0.0052);
+  for (let x = rand(-20, 8); x < W + 20; x += rand(16, 34)){
+    const hh = rand(14, 34) * (H / 800 + 0.4);
+    const gy = y0(x) + 4;
+    b.fillStyle = '#040714';
+    for (let k = 0; k < 3; k++){                  // три яруса кроны
+      const tw = hh * (0.42 - k * 0.11);
+      const ty = gy - hh * (0.30 + k * 0.28);
+      const tb = gy - hh * (k * 0.26);
+      b.beginPath();
+      b.moveTo(x, ty); b.lineTo(x - tw, tb); b.lineTo(x + tw, tb); b.closePath();
+      b.fill();
+    }
+    b.fillRect(x - 1.2, gy - hh * 0.10, 2.4, hh * 0.16);   // ствол
+    /* Снежная шапка на верхушке */
+    b.fillStyle = 'rgba(190,210,240,0.16)';
+    b.beginPath(); b.arc(x, gy - hh * 0.82, hh * 0.13, 0, Math.PI * 2); b.fill();
+  }
+
+  /* Луна со свечением и кратерами */
+  const mx = W * 0.82, my = H * 0.16, mr = clamp(Math.min(W, H) * 0.045, 26, 44);
+  let g = b.createRadialGradient(mx, my, mr * 0.4, mx, my, mr * 4.2);
+  g.addColorStop(0, 'rgba(220,232,255,0.30)');
+  g.addColorStop(0.35, 'rgba(190,210,255,0.10)');
+  g.addColorStop(1, 'rgba(190,210,255,0)');
+  b.fillStyle = g; b.beginPath(); b.arc(mx, my, mr * 4.2, 0, Math.PI * 2); b.fill();
+  g = b.createRadialGradient(mx - mr * 0.25, my - mr * 0.3, mr * 0.2, mx, my, mr);
+  g.addColorStop(0, '#fff9e8'); g.addColorStop(0.8, '#f2ecd8'); g.addColorStop(1, '#e2dbc4');
+  b.fillStyle = g; b.beginPath(); b.arc(mx, my, mr, 0, Math.PI * 2); b.fill();
+  b.fillStyle = 'rgba(160,165,150,0.35)';         // пара мягких кратеров
+  b.beginPath(); b.arc(mx - mr * 0.3, my - mr * 0.1, mr * 0.16, 0, Math.PI * 2); b.fill();
+  b.beginPath(); b.arc(mx + mr * 0.22, my + mr * 0.3, mr * 0.11, 0, Math.PI * 2); b.fill();
+  b.beginPath(); b.arc(mx + mr * 0.05, my - mr * 0.35, mr * 0.08, 0, Math.PI * 2); b.fill();
+}
+
+/* ============================================================
+   ЗВЁЗДЫ / СНЕГ / КОМЕТЫ
+   ============================================================ */
+function buildStars(){
+  stars = [];
+  const n = Math.min(240, Math.round(W * H / 8500));
+  for (let i = 0; i < n; i++){
+    stars.push({
+      x: rand(0, W), y: rand(0, H * 0.75),
+      r: rand(0.4, 1.5),
+      ph: rand(0, Math.PI * 2), sp: rand(0.6, 2.2),
+      bright: Math.random() < 0.08
+    });
+  }
+}
+function buildSnow(){
+  snowFar = []; snowNear = [];
+  const nFar = Math.round(W * H / 16000), nNear = Math.round(W * H / 22000);
+  for (let i = 0; i < nFar; i++) snowFar.push(newFlake(rand(0.7, 1.5), rand(9, 20), 0.55));
+  for (let i = 0; i < nNear; i++) snowNear.push(newFlake(rand(1.6, 3.1), rand(26, 52), 0.9));
+}
+function newFlake(r, v, a){
+  return { x: rand(0, W), y: rand(0, H), r, v,
+           ph: rand(0, Math.PI * 2), amp: rand(8, 22), a: rand(a * 0.6, a) };
+}
+function updateSnow(list, dt, now, windK){
+  for (const f of list){
+    f.y += f.v * dt;
+    f.x += Math.sin(now * 0.7 + f.ph) * f.amp * dt * windK;
+    if (f.y > H + 4){ f.y = -4; f.x = rand(0, W); }
+    if (f.x > W + 4) f.x = -4;
+    if (f.x < -4) f.x = W + 4;
+  }
+}
+function drawSnow(list, alphaK){
+  ctx.fillStyle = '#fff';
+  for (const f of list){
+    ctx.globalAlpha = f.a * alphaK;
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+function updateComets(dt, now){
+  if (now > nextCometAt && comets.length < 2){
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    comets.push({ x: rand(0.15, 0.85) * W, y: rand(0.04, 0.28) * H,
+                  vx: rand(140, 230) * dir, vy: rand(70, 120),
+                  life: rand(0.9, 1.4), total: 1.4 });
+    nextCometAt = now + rand(7, 16);
+  }
+  for (let i = comets.length - 1; i >= 0; i--){
+    const c = comets[i];
+    c.x += c.vx * dt; c.y += c.vy * dt; c.life -= dt;
+    if (c.life <= 0) comets.splice(i, 1);
+  }
+}
+function drawComets(){
+  for (const c of comets){
+    const k = clamp(c.life / c.total, 0, 1);
+    const len = 90 * k;
+    const sp = Math.hypot(c.vx, c.vy), ux = c.vx / sp, uy = c.vy / sp;
+    const g = ctx.createLinearGradient(c.x, c.y, c.x - ux * len, c.y - uy * len);
+    g.addColorStop(0, 'rgba(230,240,255,' + (0.85 * k).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(230,240,255,0)');
+    ctx.strokeStyle = g; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(c.x, c.y);
+    ctx.lineTo(c.x - ux * len, c.y - uy * len); ctx.stroke();
+    const hg = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, 9);
+    hg.addColorStop(0, 'rgba(255,255,255,' + (0.9 * k).toFixed(3) + ')');
+    hg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = hg;
+    ctx.beginPath(); ctx.arc(c.x, c.y, 9, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+/* ============================================================
+   ФОНАРИКИ: ФИЗИКА ПОЛЁТА
+   ------------------------------------------------------------
+   Полёт (t — время с запуска, T — длительность 5.5–8 c):
+     p    = t / T                      — прогресс 0..1
+     ease = p*p*(3-2p)                 — smoothstep: плавный старт и торможение
+     ny   = lerp(ny0, nyS, ease)       — подъём к сохранённой точке (nyS)
+     nx   = lerp(nx0, nxS, ease)       — ветровой снос уже «запечён» в nxS
+          + A(p)*sin(фаза + w*t)       — покачивание на ветру (синусоида),
+            A(p) = a + b*sin(p*PI)     — растёт в середине полёта и гаснет
+            к моменту зависания, чтобы стык с hover был без рывка
+          + турбулентность (гладкий шум), тоже гаснущая к p=1
+   Наклон корпуса пропорционален горизонтальной скорости (фонарик
+   «заваливается» по ветру, как маятник).
+   После T — режим hover: лёгкое «дыхание» вокруг точки зависания
+   с плавным нарастанием амплитуды за 3 секунды.
+   Все координаты нормализованы (0..1), поэтому переживают resize.
+   ============================================================ */
+function makeLantern(w, now, fresh){
+  return {
+    id: w.id, text: w.text, giant: !!w.giant,
+    nxS: w.nx, nyS: w.ny,            // точка зависания (сохраняется в localStorage)
+    nx0: fresh ? 0.5 + rand(-0.06, 0.06) : w.nx,
+    ny0: 0.94,                       // старт из-за панели ввода
+    ph: w.phase, om: w.omega,
+    scale: w.scale, T: w.T,
+    bornAt: fresh ? now : now - (w.T + 1),   // «старые» сразу парят
+    mode: fresh ? 'fly' : 'hover',
+    x: 0, y: 0, px: 0, tilt: 0, pulse: 0, pal: w.giant ? PAL_GOLD : PAL_NORM
+  };
+}
+
+function updateLantern(l, dt, now){
+  const t = now - l.bornAt;
+  const p = clamp(t / l.T, 0, 1);
+  const ease = p * p * (3 - 2 * p);
+  const shr = l.giant ? 0.45 : 1;              // гигант качается скромнее
+  let nx, ny;
+
+  if (p < 1){
+    l.mode = 'fly';
+    const A = (0.010 + 0.030 * Math.sin(p * Math.PI)) * shr;
+    nx = lerp(l.nx0, l.nxS, ease) + A * Math.sin(l.ph + t * l.om)
+       + (snoise(t * 0.6, l.ph * 5) - 0.5) * 0.010 * (1 - p) * shr;
+    ny = lerp(l.ny0, l.nyS, ease)
+       + Math.sin(t * 1.7 + l.ph * 3) * 0.004 * (1 - p);
+  } else {
+    l.mode = 'hover';
+    const ht = t - l.T;
+    const blend = Math.min(1, ht / 3) * shr;   // мягкий вход в «дыхание»
+    nx = l.nxS + Math.sin(t * 0.22 + l.ph * 2.1) * 0.008 * blend;
+    ny = l.nyS + Math.sin(t * 0.37 + l.ph)     * 0.005 * blend;
+  }
+
+  l.px = l.x;
+  l.x = nx * W;
+  l.y = ny * H;
+  /* Наклон по горизонтальной скорости */
+  const vx = (l.x - l.px) / Math.max(dt, 0.001);
+  const target = clamp(vx * 0.0016, -0.28, 0.28);
+  l.tilt += (target - l.tilt) * Math.min(1, dt * 6);
+  l.pulse = Math.max(0, l.pulse - dt * 0.8);
+}
+
+function flightProgress(l, now){ return clamp((now - l.bornAt) / l.T, 0, 1); }
+
+/* Мерцание пламени: 0.55..1, две несоизмеримые частоты + шум */
+function flicker(l, now){
+  const f = 0.72 + 0.28 * (0.55 * Math.sin(now * 9.3 + l.ph * 3)
+                         + 0.45 * Math.sin(now * 17.1 + l.ph * 7));
+  return clamp(f + (snoise(now * 3, l.ph) - 0.5) * 0.18, 0.55, 1);
+}
+
+/* ---------- Рисование одного фонарика ---------- */
+function drawLantern(l, now){
+  const pal = l.pal;
+  const fp = flightProgress(l, now);
+  const drawScale = l.scale * (1 - 0.12 * fp) * (1 + l.pulse * 0.12);
+  const s = baseSize * drawScale;
+  const w = s, h = s * 1.3;
+  const fl = flicker(l, now);
+
+  ctx.save();
+  ctx.translate(l.x, l.y);
+  ctx.rotate(l.tilt);
+
+  /* 1) Тёплый ореол (аддитивно — свечение копится на тёмном небе) */
+  ctx.globalCompositeOperation = 'lighter';
+  const gR = s * (l.giant ? 5.2 : 3.2) * (0.85 + 0.30 * fl);
+  let g = ctx.createRadialGradient(0, s * 0.1, s * 0.1, 0, s * 0.1, gR);
+  g.addColorStop(0, 'rgba(' + pal.glow + ',' + (0.30 * fl + l.pulse * 0.3).toFixed(3) + ')');
+  g.addColorStop(0.4, 'rgba(' + pal.glow + ',' + (0.13 * fl).toFixed(3) + ')');
+  g.addColorStop(1, 'rgba(' + pal.glow + ',0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, s * 0.1, gR, 0, Math.PI * 2); ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+
+  /* 2) Бумажный корпус: «баллон» на безье, горячий снизу */
+  const body = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.52);
+  body.addColorStop(0.00, pal.top);
+  body.addColorStop(0.35, pal.mid);
+  body.addColorStop(0.75, pal.low);
+  body.addColorStop(0.92, pal.hot);
+  body.addColorStop(1.00, pal.rim);
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.31, -h * 0.5);
+  ctx.bezierCurveTo(-w * 0.62, -h * 0.18, -w * 0.62, h * 0.28, -w * 0.30, h * 0.52);
+  ctx.lineTo(w * 0.30, h * 0.52);
+  ctx.bezierCurveTo(w * 0.62, h * 0.28, w * 0.62, -h * 0.18, w * 0.31, -h * 0.5);
+  ctx.closePath();
+  ctx.fillStyle = body; ctx.fill();
+
+  /* 3) Рёбра бумаги */
+  ctx.strokeStyle = 'rgba(70,20,6,0.30)';
+  ctx.lineWidth = Math.max(0.6, s * 0.028);
+  for (const f of [-0.65, -0.33, 0.33, 0.65]){
+    ctx.beginPath();
+    ctx.moveTo(f * w * 0.31, -h * 0.5);
+    ctx.quadraticCurveTo(f * w * 0.62, 0, f * w * 0.30, h * 0.52);
+    ctx.stroke();
+  }
+
+  /* 4) Внутренняя подсветка от пламени (аддитивно) */
+  ctx.globalCompositeOperation = 'lighter';
+  g = ctx.createRadialGradient(0, h * 0.18, 0, 0, h * 0.18, w * 0.62);
+  g.addColorStop(0, 'rgba(255,205,130,' + (0.42 * fl).toFixed(3) + ')');
+  g.addColorStop(1, 'rgba(255,205,130,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, h * 0.18, w * 0.62, 0, Math.PI * 2); ctx.fill();
+
+  /* 5) Пламя в отверстии: живой язычок + раскалённое ядро */
+  const fh = h * 0.20 * (0.7 + 0.6 * snoise(now * 4.2, l.ph * 9));
+  g = ctx.createLinearGradient(0, h * 0.52, 0, h * 0.52 - fh);
+  g.addColorStop(0, '#fff7d9'); g.addColorStop(1, '#ffb640');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.ellipse(0, h * 0.52 - fh * 0.5, w * 0.15, fh * 0.55, 0, 0, Math.PI * 2);
+  ctx.fill();
+  g = ctx.createRadialGradient(0, h * 0.48, 0, 0, h * 0.48, w * 0.5);
+  g.addColorStop(0, 'rgba(255,240,195,' + (0.75 * fl).toFixed(3) + ')');
+  g.addColorStop(1, 'rgba(255,240,195,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, h * 0.48, w * 0.5, 0, Math.PI * 2); ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+
+  /* 6) Тёмный ободок отверстия и верхняя крышка */
+  ctx.fillStyle = '#3c1108';
+  ctx.beginPath(); ctx.ellipse(0, h * 0.52, w * 0.30, s * 0.07, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#2c0c05';
+  ctx.beginPath(); ctx.ellipse(0, -h * 0.5, w * 0.32, s * 0.085, 0, 0, Math.PI * 2); ctx.fill();
+
+  /* 7) Гигант-пасхалка: золотые искры на орбите */
+  if (l.giant){
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 9; i++){
+      const a = now * 0.7 + i * (Math.PI * 2 / 9);
+      const rr = s * (1.6 + 0.25 * Math.sin(now * 1.3 + i));
+      const sx = Math.cos(a) * rr, sy = Math.sin(a) * rr * 0.8;
+      const al = clamp(0.35 + 0.4 * Math.sin(now * 3 + i * 2.1), 0, 0.8);
+      ctx.fillStyle = 'rgba(255,226,150,' + al.toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(sx, sy, 1.6, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  ctx.restore();
+}
+
+/* ============================================================
+   ЗВУК (Web Audio, без файлов): перезвон + «вспышка»
+   ============================================================ */
+let AC = null;
+function audioCtx(){
+  if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+/* Колокольный перезвон из трёх нот + шумовой «выдох» тёплого воздуха */
+function playLaunchSound(giant){
+  let ac;
+  try{ ac = audioCtx(); }catch(e){ return; }      // браузер без Web Audio
+  const t0 = ac.currentTime;
+  const notes = giant ? [261.63, 329.63, 392.0, 523.25]
+                      : [523.25, 659.25, 783.99];
+  const gain = giant ? 0.085 : 0.06;
+  notes.forEach((f, i) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'triangle'; o.frequency.value = f;
+    const st = t0 + i * (giant ? 0.11 : 0.07);
+    g.gain.setValueAtTime(0.0001, st);
+    g.gain.exponentialRampToValueAtTime(gain, st + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, st + (giant ? 2.2 : 1.4));
+    o.connect(g); g.connect(ac.destination);
+    o.start(st); o.stop(st + (giant ? 2.3 : 1.5));
+  });
+  /* Вспышка: полосовой шум с частотным взлётом 180 -> 720 Гц */
+  const dur = 1.1;
+  const buf = ac.createBuffer(1, (ac.sampleRate * dur) | 0, ac.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const src = ac.createBufferSource(); src.buffer = buf;
+  const bp = ac.createBiquadFilter();
+  bp.type = 'bandpass'; bp.Q.value = 1.1;
+  bp.frequency.setValueAtTime(180, t0);
+  bp.frequency.exponentialRampToValueAtTime(720, t0 + 0.9);
+  const g2 = ac.createGain();
+  g2.gain.setValueAtTime(0.0001, t0);
+  g2.gain.exponentialRampToValueAtTime(0.045, t0 + 0.15);
+  g2.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(bp); bp.connect(g2); g2.connect(ac.destination);
+  src.start(t0);
+}
+/* Хрустальная искорка при клике по фонарику */
+function playSparkle(){
+  let ac;
+  try{ ac = audioCtx(); }catch(e){ return; }
+  const t0 = ac.currentTime;
+  [1318.5, 1568.0].forEach((f, i) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    const st = t0 + i * 0.06;
+    g.gain.setValueAtTime(0.0001, st);
+    g.gain.exponentialRampToValueAtTime(0.028, st + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, st + 0.45);
+    o.connect(g); g.connect(ac.destination);
+    o.start(st); o.stop(st + 0.5);
+  });
+}
+
+/* ============================================================
+   ЗАПУСК ЖЕЛАНИЙ И ПАСХАЛКА
+   ============================================================ */
+function launchWish(text, opts = {}){
+  const now = performance.now() / 1000;
+  const giant = !!opts.giant;
+  const nxT0 = giant ? rand(0.34, 0.62) : rand(0.12, 0.86);
+  const nyT0 = giant ? rand(0.10, 0.18) : rand(0.08, 0.30);
+  const wind = rand(-0.05, 0.05);                 // суммарный снос ветром
+  const w = {
+    id: uid(), text: text, giant: giant,
+    nx: clamp(nxT0 + wind, 0.05, 0.95),           // итоговая точка зависания
+    ny: nyT0,
+    phase: rand(0, Math.PI * 2),
+    omega: giant ? rand(0.8, 1.2) : rand(1.0, 1.8),
+    scale: giant ? 2.6 : rand(0.85, 1.2),
+    T: giant ? rand(10, 12) : rand(5.5, 8),       // 5–8 секунд до неба
+    createdAt: Date.now()
+  };
+  store.wishes.push(w);
+  if (store.wishes.length > MAX_LANTERNS){        // бережём перфоманс:
+    const i = store.wishes.findIndex(x => !x.giant); // старые тают первыми
+    if (i >= 0) store.wishes.splice(i, 1);
+  }
+  store.count++;
+  saveStore();
+  lanterns.push(makeLantern(w, now, true));
+  playLaunchSound(giant);
+
+  /* Пасхалка: ровно на 10-м желании в небо уходит гигантский фонарь */
+  if (store.count === 10 && !giant){
+    setTimeout(() => {
+      launchWish('Небо слышит каждое желание', { giant: true });
+      skyMsg.classList.add('show');
+      setTimeout(() => skyMsg.classList.remove('show'), 6500);
+    }, 1400);
+  }
+}
+
+/* ---------- Всплывающее желание ---------- */
+function showBubble(l){
+  bubble.innerHTML = '<div class="wish-text">«' + escapeHtml(l.text) + '»</div>' +
+                     '<div class="wish-hint">желание в небе</div>';
+  const x = clamp(l.x, 150, W - 150);
+  const y = clamp(l.y, 100, H - 80);
+  bubble.style.left = x + 'px';
+  bubble.style.top  = y + 'px';
+  bubble.classList.add('show');
+  clearTimeout(bubbleTimer);
+  bubbleTimer = setTimeout(() => bubble.classList.remove('show'), 4500);
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c =>
+    ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+
+/* ---------- Клик / тап по небу ---------- */
+canvas.addEventListener('pointerdown', (e) => {
+  const mx = e.clientX, my = e.clientY;
+  for (let i = lanterns.length - 1; i >= 0; i--){ // сверху вниз по слоям
+    const l = lanterns[i];
+    const s = baseSize * l.scale;
+    const r = s * 1.5 + 14;                       // щедрый тап-радиус
+    if ((mx - l.x) * (mx - l.x) + (my - l.y) * (my - l.y) < r * r){
+      l.pulse = 1;
+      showBubble(l);
+      playSparkle();
+      return;
+    }
+  }
+  bubble.classList.remove('show');                // мимо — спрятать подсказку
+});
+
+/* ============================================================
+   ПАНЕЛЬ ВВОДА
+   ============================================================ */
+function autoGrow(){
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 110) + 'px';
+}
+input.addEventListener('input', () => {
+  const n = input.value.length;
+  counter.textContent = n + ' / 50';
+  counter.classList.toggle('limit', n >= 50);
+  autoGrow();
+});
+input.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); bar.requestSubmit(); }
+});
+bar.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const text = input.value.trim();
+  if (!text){                                     // пусто — мягко трясём
+    bar.classList.remove('shake');
+    void bar.offsetWidth;                         // перезапуск анимации
+    bar.classList.add('shake');
+    input.focus();
+    return;
+  }
+  launchWish(text);
+  btn.classList.remove('launching');
+  void btn.offsetWidth;
+  btn.classList.add('launching');
+  input.value = '';
+  counter.textContent = '0 / 50';
+  counter.classList.remove('limit');
+  autoGrow();
+  input.focus();
+});
+
+/* ============================================================
+   ГЛАВНЫЙ ЦИКЛ
+   ============================================================ */
+let lastTs = 0;
+function frame(ts){
+  const now = ts / 1000;
+  const dt = lastTs ? Math.min(0.05, now - lastTs) : 0.016;
+  lastTs = now;
+
+  /* Небо */
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  /* Звёзды с мерцанием */
+  for (const st of stars){
+    const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(now * st.sp + st.ph));
+    ctx.globalAlpha = tw;
+    ctx.fillStyle = '#dfe8ff';
+    ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+    if (st.bright){
+      ctx.globalAlpha = tw * 0.5;
+      ctx.strokeStyle = '#cfe0ff'; ctx.lineWidth = 0.7;
+      const rr = st.r * 4;
+      ctx.beginPath();
+      ctx.moveTo(st.x - rr, st.y); ctx.lineTo(st.x + rr, st.y);
+      ctx.moveTo(st.x, st.y - rr); ctx.lineTo(st.x, st.y + rr);
+      ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  updateComets(dt, now);
+  drawComets();
+
+  /* Статичный слой: горы, лес, луна */
+  ctx.drawImage(bgCanvas, 0, 0, W, H);
+
+  /* Дальние хлопья снега */
+  updateSnow(snowFar, dt, now, 0.6);
+  drawSnow(snowFar, 0.8);
+
+  /* Фонарики */
+  for (const l of lanterns) updateLantern(l, dt, now);
+  for (const l of lanterns) drawLantern(l, now);
+
+  /* Ближние хлопья — перед фонариками, для глубины */
+  updateSnow(snowNear, dt, now, 1);
+  drawSnow(snowNear, 1);
+
+  requestAnimationFrame(frame);
+}
+
+/* ---------- Старт ---------- */
+window.addEventListener('resize', resize);
+resize();
+(function restoreSky(){
+  const now = performance.now() / 1000;
+  for (const w of store.wishes) lanterns.push(makeLantern(w, now, false));
+})();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
