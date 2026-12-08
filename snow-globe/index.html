@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Магический снежный шар — ЗИМА 2025</title>
+
+<!-- Шрифты: serif для гравировки и послания, sans-serif для интерфейса -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,600&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   БАЗА
+   ============================================================ */
+:root{
+  --night-1:#04060d;
+  --night-2:#0d1526;
+  --ice-1:#9fc7ff;
+  --ice-2:#4d7cc4;
+  --ui-glass:rgba(13, 21, 40, .60);
+}
+*{ margin:0; padding:0; box-sizing:border-box; }
+html,body{
+  width:100%; height:100%; overflow:hidden;
+  background:var(--night-1);
+  font-family:'Manrope', -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+#scene{
+  position:fixed; inset:0;
+  width:100vw; height:100vh; height:100dvh;
+  display:block;
+  touch-action:none;               /* свайпы не скроллят страницу */
+  cursor:grab;
+}
+#scene:active{ cursor:grabbing; }
+
+/* Виньетка поверх всей сцены */
+.vignette{
+  position:fixed; inset:0; pointer-events:none; z-index:2;
+  background:radial-gradient(115% 95% at 50% 40%,
+             transparent 52%, rgba(1,2,6,.62) 100%);
+}
+
+/* ============================================================
+   СТЕКЛО ШАРА — CSS-градиенты и box-shadow
+   (сферическая дисторсия имитируется затемнением и
+   высветлением краёв, внутренняя тень — inset-тенями)
+   ============================================================ */
+.glass{
+  position:fixed; z-index:4; border-radius:50%; pointer-events:none;
+  will-change:transform;
+  background:
+    radial-gradient(circle at 32% 25%,
+      rgba(255,255,255,.20) 0%, rgba(255,255,255,.05) 24%,
+      rgba(255,255,255,0) 48%),
+    radial-gradient(circle at 70% 80%,
+      rgba(205,232,255,.10) 0%, rgba(205,232,255,0) 32%),
+    radial-gradient(circle at 50% 50%,
+      rgba(160,200,255,0) 56%,
+      rgba(150,190,240,.09) 78%,
+      rgba(112,152,214,.22) 92%,
+      rgba(66,100,168,.44) 100%);
+  box-shadow:
+    inset 0 24px 46px rgba(8,16,40,.50),          /* внутренняя тень сверху */
+    inset 0 -18px 40px rgba(200,230,255,.12),     /* отражение снега снизу */
+    inset 10px 14px 34px rgba(255,255,255,.05),   /* отсвет слева */
+    inset 0 0 0 1.5px rgba(226,242,255,.20),      /* тонкий ободок стекла */
+    0 36px 90px rgba(0,0,0,.60);                  /* тень шара на «полу» */
+}
+/* Большой мягкий блик */
+.glass::before{
+  content:''; position:absolute; left:13%; top:9%;
+  width:36%; height:24%; border-radius:50%;
+  transform:rotate(-26deg);
+  background:radial-gradient(ellipse at center,
+    rgba(255,255,255,.34) 0%, rgba(255,255,255,.10) 46%,
+    rgba(255,255,255,0) 72%);
+  filter:blur(1px);
+}
+/* Малый яркий блик */
+.glass::after{
+  content:''; position:absolute; left:23%; top:18%;
+  width:9%; height:6.5%; border-radius:50%;
+  transform:rotate(-26deg);
+  background:radial-gradient(ellipse at center,
+    rgba(255,255,255,.9) 0%, rgba(255,255,255,0) 70%);
+}
+/* Вспышка ободка при встряхивании */
+.glass.rattle{
+  transition:box-shadow .25s ease;
+  box-shadow:
+    inset 0 24px 46px rgba(8,16,40,.44),
+    inset 0 -18px 40px rgba(210,235,255,.22),
+    inset 0 0 0 2px rgba(236,248,255,.38),
+    inset 0 0 42px rgba(160,210,255,.16),
+    0 36px 90px rgba(0,0,0,.60);
+}
+
+/* ============================================================
+   СЕКРЕТНОЕ ПОСЛАНИЕ НА СТЕКЛЕ
+   ============================================================ */
+.globe-msg{
+  position:absolute; inset:0; z-index:1;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  text-align:center; padding:0 13%;
+  opacity:0; transform:scale(.9); filter:blur(7px);
+  transition:opacity 1.5s ease, transform 1.5s ease, filter 1.5s ease;
+}
+.globe-msg.show{ opacity:1; transform:scale(1); filter:blur(0); }
+.globe-msg .msg-main{
+  font-family:'Cormorant Garamond', Georgia, serif;
+  font-style:italic; font-weight:600;
+  font-size:clamp(20px, 6vmin, 38px); line-height:1.2;
+  color:#ffeec8;
+  text-shadow:0 0 16px rgba(255,205,125,.85),
+              0 0 50px rgba(255,180,80,.50),
+              0 2px 10px rgba(0,0,0,.5);
+}
+.globe-msg .msg-sub{
+  margin-top:10px;
+  font-family:'Manrope', sans-serif; font-size:clamp(10px, 2.2vmin, 13px);
+  letter-spacing:.22em; text-transform:uppercase;
+  color:rgba(255,230,190,.75);
+  text-shadow:0 0 12px rgba(255,200,120,.6);
+}
+
+/* ============================================================
+   ЗАГОЛОВОК И КНОПКА
+   ============================================================ */
+.title{
+  position:fixed; top:calc(16px + env(safe-area-inset-top));
+  left:0; right:0; z-index:5; text-align:center; pointer-events:none;
+  color:#e8ecf6;
+}
+.title h1{
+  font-family:'Cormorant Garamond', Georgia, serif;
+  font-weight:600; font-size:clamp(24px, 4.4vw, 42px);
+  letter-spacing:.06em;
+  text-shadow:0 0 26px rgba(150,200,255,.30), 0 2px 16px rgba(0,0,0,.6);
+}
+.title p{
+  margin-top:5px; font-size:clamp(11px, 1.6vw, 14px);
+  color:rgba(205,218,240,.62); letter-spacing:.04em;
+}
+.controls{
+  position:fixed; left:50%; bottom:0; z-index:6;
+  transform:translateX(-50%);
+  width:min(420px, calc(100% - 20px));
+  margin-bottom:calc(16px + env(safe-area-inset-bottom));
+  text-align:center;
+}
+#shakeBtn{
+  position:relative; overflow:hidden;
+  width:100%; height:52px;
+  border:none; border-radius:14px; cursor:pointer;
+  font-family:'Manrope', sans-serif; font-weight:700;
+  font-size:15px; letter-spacing:.14em;
+  color:#0a1630;
+  background:linear-gradient(180deg, #b9d6ff 0%, #7aa6e8 52%, #4d7cc4 100%);
+  box-shadow:0 8px 26px rgba(110,160,240,.35),
+             0 0 0 1px rgba(210,230,255,.4) inset;
+  transition:transform .12s ease, filter .3s ease;
+  touch-action:manipulation;
+}
+#shakeBtn:hover{ filter:brightness(1.07); }
+#shakeBtn:active{ transform:scale(.96); }
+#shakeBtn.shaking{ animation:btnPulse .7s ease; }
+@keyframes btnPulse{
+  0%{ box-shadow:0 8px 26px rgba(110,160,240,.35); }
+  35%{ box-shadow:0 8px 38px rgba(140,190,255,.8), 0 0 46px rgba(150,200,255,.6); }
+  100%{ box-shadow:0 8px 26px rgba(110,160,240,.35); }
+}
+.controls .hint{
+  margin-top:9px; font-size:11px; letter-spacing:.06em;
+  color:rgba(190,205,235,.5);
+}
+</style>
+</head>
+<body>
+
+<canvas id="scene"></canvas>
+<div class="vignette"></div>
+
+<!-- Стеклянная оболочка (позицию и размер задаёт JS) -->
+<div class="glass" id="glass">
+  <div class="globe-msg" id="globeMsg">
+    <div class="msg-main">С Новым годом!</div>
+    <div class="msg-sub">шар хранит твоё желание</div>
+  </div>
+</div>
+
+<header class="title">
+  <h1>Магический снежный шар</h1>
+  <p>Проведи по стеклу — поднимешь метель. Нажми на домик или луну.</p>
+</header>
+
+<div class="controls">
+  <button id="shakeBtn" type="button">ВСТРЯХНУТЬ</button>
+  <div class="hint">Встряхни так, чтобы весь снег оказался наверху…</div>
+</div>
+
+<script>
+'use strict';
+/* ============================================================
+   «МАГИЧЕСКИЙ СНЕЖНЫЙ ШАР» — интерактивный арт-объект.
+   Vanilla JS + Canvas. Снег, интерьер и подставка рисуются
+   на <canvas>, стеклянные блики — CSS-градиентами/box-shadow.
+   ============================================================ */
+
+/* ---------- DOM ---------- */
+const canvas   = document.getElementById('scene');
+const ctx      = canvas.getContext('2d');
+const glassEl  = document.getElementById('glass');
+const msgEl    = document.getElementById('globeMsg');
+const shakeBtn = document.getElementById('shakeBtn');
+
+/* ---------- Утилиты ---------- */
+const rand  = (a, b) => a + Math.random() * (b - a);
+const lerp  = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const TAU   = Math.PI * 2;
+
+/* ---------- Состояние сцены ---------- */
+let W = 0, H = 0, DPR = 1;
+let S = 1;                       // масштаб сцены (радиус шара / 280)
+let cx = 0, cy = 0;              // центр шара (экранные координаты)
+let R = 200;                     // радиус шара
+let Ri = 195;                    // «внутренний» радиус для коллизий
+
+let interior = null;             // офскрин с зимним пейзажем внутри шара
+let bgGrad = null, glowGrad = null;
+let starsBg = [], bgSnow = [];
+let flakes = [];                 // снежинки внутри шара (локальные координаты)
+let smoke = [];                  // дымки из трубы домика
+
+let lightsOn = false;            // свет в окне домика
+let moonState = 0;               // фаза/цвет луны (0..3)
+let shakeT = 1;                  // таймер «дрожи» шара (>=1 — покой)
+let lastSwipeSnd = 0, lastMotionShake = 0;
+let msgShown = false, upTime = 0, downTime = 0, minShow = 0;
+
+/* Луна: фаза (p: 0 — полная … 1 — новая) и цвет свечения */
+const MOON = [
+  { p: 0.00, color: '#ffe9b8', rgb: '255,233,184' },   // полная, тёплая
+  { p: 0.30, color: '#cfe8ff', rgb: '207,232,255' },   // горбатая, ледяная
+  { p: 0.50, color: '#ffd9a0', rgb: '255,217,160' },   // половина, золотая
+  { p: 0.80, color: '#ffc9d6', rgb: '255,201,214' }    // серп, розовая
+];
+
+/* ---------- Параметры физики (все — в единицах S) ---------- */
+const FLAKES_N   = 150;    // снежинок внутри шара
+const GRAVITY    = 150;    // ускорение свободного падения, px/s^2
+const DRAG       = 3.6;    // «трение о воздух»: v *= exp(-DRAG*dt)
+const RESTITUTION= 0.45;   // потеря нормальной скорости при ударе о стекло
+const WALL_FRICTION = 0.94;// сохранение касательной скорости при ударе
+const SWIPE_R    = 80;     // радиус действия свайпа (по ТЗ — 80px)
+const SETTLE_V   = 14;     // ниже этой скорости снег «успокаивается»
+
+/* ============================================================
+   ГЕОМЕТРИЯ И РАЗМЕРЫ
+   ============================================================ */
+function resize(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = canvas.clientWidth;
+  H = canvas.clientHeight;
+  canvas.width  = Math.round(W * DPR);
+  canvas.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  const oldR = R;
+  R  = clamp(Math.min(W * 0.40, H * 0.28), 110, 340);
+  S  = R / 280;
+  cx = W / 2;
+  cy = H * 0.44;
+  Ri = R - 6 * S;                       // запас на стекло
+
+  bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+  bgGrad.addColorStop(0, '#04060d');
+  bgGrad.addColorStop(0.55, '#0a1120');
+  bgGrad.addColorStop(1, '#0d1526');
+  glowGrad = ctx.createRadialGradient(cx, cy, R * 0.4, cx, cy, R * 1.9);
+  glowGrad.addColorStop(0, 'rgba(130,175,255,0.12)');
+  glowGrad.addColorStop(1, 'rgba(130,175,255,0)');
+
+  /* Пересчёт положения снежинок под новый радиус */
+  const k = R / oldR;
+  for (const f of flakes){ f.x *= k; f.y *= k; f.r *= k; }
+
+  buildBackground();
+  buildInterior();
+  buildBgSnow();
+
+  /* CSS-стекло точно поверх сферы */
+  glassEl.style.width  = glassEl.style.height = (2 * R) + 'px';
+  glassEl.style.left   = (cx - R) + 'px';
+  glassEl.style.top    = (cy - R) + 'px';
+}
+
+/* ============================================================
+   ФОН ВНЕ ШАРА: звёзды, падающий снег
+   ============================================================ */
+function buildBackground(){
+  starsBg = [];
+  const n = Math.min(110, Math.round(W * H / 22000));
+  for (let i = 0; i < n; i++){
+    starsBg.push({ x: rand(0, W), y: rand(0, H),
+      r: rand(0.4, 1.3), ph: rand(0, TAU), sp: rand(0.5, 1.8) });
+  }
+}
+function buildBgSnow(){
+  bgSnow = [];
+  const n = Math.round(W * H / 14000);
+  for (let i = 0; i < n; i++){
+    bgSnow.push({ x: rand(0, W), y: rand(0, H), r: rand(1, 2.6),
+      v: rand(16, 42), ph: rand(0, TAU), amp: rand(10, 26),
+      a: rand(0.25, 0.6) });
+  }
+}
+function updateBgSnow(dt, now){
+  for (const f of bgSnow){
+    f.y += f.v * dt;
+    f.x += Math.sin(now * 0.6 + f.ph) * f.amp * dt;
+    if (f.y > H + 4){ f.y = -4; f.x = rand(0, W); }
+    if (f.x > W + 4) f.x = -4;
+    if (f.x < -4) f.x = W + 4;
+  }
+}
+function drawBgSnow(){
+  ctx.fillStyle = '#fff';
+  for (const f of bgSnow){
+    ctx.globalAlpha = f.a;
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ============================================================
+   ИНТЕРЬЕР ШАРА: пейзаж в офскрине (домик, ёлки, снеговик)
+   Координаты локальные: (0,0) — центр сферы.
+   ============================================================ */
+function buildInterior(){
+  interior = document.createElement('canvas');
+  interior.width = interior.height = Math.ceil(2 * R * DPR);
+  const g = interior.getContext('2d');
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.translate(R, R);
+  g.beginPath(); g.arc(0, 0, Ri, 0, TAU); g.clip();
+
+  /* Ночное небо внутри сферы */
+  const sky = g.createLinearGradient(0, -R, 0, R);
+  sky.addColorStop(0, '#0b1226');
+  sky.addColorStop(0.55, '#121d3a');
+  sky.addColorStop(0.82, '#1b2848');
+  sky.addColorStop(1, '#26355c');
+  g.fillStyle = sky; g.fillRect(-R, -R, 2 * R, 2 * R);
+
+  /* Звёздочки внутри */
+  for (let i = 0; i < 70; i++){
+    g.globalAlpha = rand(0.15, 0.7);
+    g.fillStyle = '#dfe8ff';
+    g.beginPath();
+    g.arc(rand(-R, R), rand(-R, R * 0.25), rand(0.4, 1.2), 0, TAU);
+    g.fill();
+  }
+  g.globalAlpha = 1;
+
+  /* Снежный холм (лишнее отсечёт круговой клип) */
+  const hill = g.createLinearGradient(0, R * 0.30, 0, R);
+  hill.addColorStop(0, '#f0f5ff');
+  hill.addColorStop(0.5, '#d8e4f8');
+  hill.addColorStop(1, '#b7c8e6');
+  g.fillStyle = hill;
+  g.beginPath(); g.ellipse(0, R * 0.82, R * 1.1, R * 0.47, 0, 0, TAU); g.fill();
+  /* сугробы */
+  g.fillStyle = 'rgba(255,255,255,0.5)';
+  g.beginPath(); g.ellipse(-R * 0.55, R * 0.60, R * 0.30, R * 0.10, -0.06, 0, TAU); g.fill();
+  g.beginPath(); g.ellipse(R * 0.52, R * 0.62, R * 0.26, R * 0.09, 0.05, 0, TAU); g.fill();
+  /* блёстки на снегу */
+  for (let i = 0; i < 26; i++){
+    g.fillStyle = 'rgba(255,255,255,' + rand(0.3, 0.8).toFixed(2) + ')';
+    g.beginPath();
+    g.arc(rand(-R * 0.9, R * 0.9), rand(R * 0.45, R * 0.95), rand(0.5, 1.4), 0, TAU);
+    g.fill();
+  }
+
+  /* Ёлки (функция рисует ель с заснеженными лапами) */
+  function fir(x, baseY, h){
+    g.save(); g.translate(x, baseY);
+    g.fillStyle = '#3d1708';
+    g.fillRect(-h * 0.045, -h * 0.1, h * 0.09, h * 0.12);       // ствол
+    for (let k = 0; k < 3; k++){
+      const tw = h * (0.40 - k * 0.105);
+      const ty = -h * (0.22 + k * 0.30);
+      const tb = -h * (k * 0.27);
+      g.fillStyle = k % 2 ? '#0e3a26' : '#124431';
+      g.beginPath(); g.moveTo(0, ty); g.lineTo(-tw, tb); g.lineTo(tw, tb);
+      g.closePath(); g.fill();
+      /* снег на лапе */
+      g.fillStyle = 'rgba(235,244,255,0.85)';
+      g.beginPath(); g.moveTo(0, ty); g.lineTo(-tw * 0.8, tb - h * 0.02);
+      g.quadraticCurveTo(-tw * 0.3, tb + h * 0.045, 0, ty + h * 0.06);
+      g.closePath(); g.fill();
+      g.fillStyle = 'rgba(235,244,255,0.75)';
+      g.beginPath(); g.moveTo(0, ty); g.lineTo(tw * 0.85, tb - h * 0.02);
+      g.quadraticCurveTo(tw * 0.35, tb + h * 0.04, 0, ty + h * 0.05);
+      g.closePath(); g.fill();
+    }
+    /* лунный контур слева */
+    g.strokeStyle = 'rgba(200,225,255,0.35)'; g.lineWidth = Math.max(1, h * 0.02);
+    g.beginPath(); g.moveTo(0, -h * 0.82); g.lineTo(-h * 0.4, -h * 0.28); g.stroke();
+    g.restore();
+  }
+  fir(-R * 0.66, R * 0.46, R * 0.30);
+  fir(-R * 0.50, R * 0.48, R * 0.20);
+  fir( R * 0.58, R * 0.48, R * 0.34);
+  fir( R * 0.74, R * 0.52, R * 0.22);
+
+  /* Домик: тёплое дерево, снежная крыша, труба (окно — динамический слой) */
+  const hx = -R * 0.33, hy = R * 0.44, hw = R * 0.30, hh = R * 0.20;
+  g.save(); g.translate(hx, hy);
+  /* тень под домом */
+  g.fillStyle = 'rgba(90,110,150,0.30)';
+  g.beginPath(); g.ellipse(0, 2, hw * 0.62, R * 0.045, 0, 0, TAU); g.fill();
+  /* стены */
+  const wall = g.createLinearGradient(0, -hh, 0, 2);
+  wall.addColorStop(0, '#54402f'); wall.addColorStop(1, '#33241a');
+  g.fillStyle = wall;
+  g.fillRect(-hw / 2, -hh, hw, hh);
+  /* брёвна-полоски */
+  g.strokeStyle = 'rgba(20,12,8,0.35)'; g.lineWidth = Math.max(1, R * 0.006);
+  for (let i = 1; i < 4; i++){
+    const y = -hh + hh * i / 4;
+    g.beginPath(); g.moveTo(-hw / 2, y); g.lineTo(hw / 2, y); g.stroke();
+  }
+  /* дверь */
+  g.fillStyle = '#1d130c';
+  g.fillRect(hw * 0.16, -hh * 0.52, hw * 0.20, hh * 0.52);
+  g.fillStyle = 'rgba(255,205,130,0.35)';
+  g.beginPath(); g.arc(hw * 0.30, -hh * 0.26, Math.max(1, R * 0.008), 0, TAU); g.fill();
+  /* крыша со свесом */
+  g.fillStyle = '#241812';
+  g.beginPath();
+  g.moveTo(-hw * 0.60, -hh);
+  g.lineTo(0, -hh - R * 0.16);
+  g.lineTo(hw * 0.60, -hh);
+  g.closePath(); g.fill();
+  /* снег на крыше */
+  g.strokeStyle = 'rgba(238,246,255,0.95)'; g.lineWidth = R * 0.028; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(-hw * 0.58, -hh - R * 0.004); g.lineTo(0, -hh - R * 0.16); g.stroke();
+  g.beginPath(); g.moveTo(hw * 0.58, -hh - R * 0.004); g.lineTo(0, -hh - R * 0.16); g.stroke();
+  /* труба */
+  g.fillStyle = '#3a281c';
+  g.fillRect(hw * 0.18, -hh - R * 0.16, R * 0.055, R * 0.09);
+  g.fillStyle = 'rgba(238,246,255,0.9)';
+  g.fillRect(hw * 0.17, -hh - R * 0.175, R * 0.065, R * 0.02);
+  /* тёмное окно (стекло рисует динамический слой) */
+  g.fillStyle = '#0d1526';
+  g.fillRect(-R * 0.055, -hh * 0.72, R * 0.11, R * 0.085);
+  /* рама */
+  g.strokeStyle = '#1c120a'; g.lineWidth = Math.max(1, R * 0.010);
+  g.strokeRect(-R * 0.055, -hh * 0.72, R * 0.11, R * 0.085);
+  g.restore();
+
+  /* Снеговик */
+  const sx = R * 0.30, sy = R * 0.47, sr = R * 0.075;
+  g.save(); g.translate(sx, sy);
+  g.fillStyle = 'rgba(90,110,150,0.30)';
+  g.beginPath(); g.ellipse(0, 2, sr * 1.25, sr * 0.28, 0, 0, TAU); g.fill();
+  const snowG = g.createRadialGradient(-sr * 0.4, -sr * 1.9, sr * 0.2, 0, -sr, sr * 2.4);
+  snowG.addColorStop(0, '#ffffff'); snowG.addColorStop(1, '#c9d8ef');
+  g.fillStyle = snowG;
+  g.beginPath(); g.arc(0, 0, sr, 0, TAU); g.fill();            // низ
+  g.beginPath(); g.arc(0, -sr * 1.35, sr * 0.72, 0, TAU); g.fill(); // середина
+  g.beginPath(); g.arc(0, -sr * 2.15, sr * 0.52, 0, TAU); g.fill(); // голова
+  /* глазки-угольки, нос-морковка, пуговки */
+  g.fillStyle = '#1a1410';
+  g.beginPath(); g.arc(-sr * 0.16, -sr * 2.28, sr * 0.07, 0, TAU); g.fill();
+  g.beginPath(); g.arc( sr * 0.16, -sr * 2.28, sr * 0.07, 0, TAU); g.fill();
+  g.fillStyle = '#e8842c';
+  g.beginPath();
+  g.moveTo(0, -sr * 2.15); g.lineTo(sr * 0.42, -sr * 2.05); g.lineTo(0, -sr * 2.02);
+  g.closePath(); g.fill();
+  g.fillStyle = '#1a1410';
+  for (const by of [-0.7, -1.0]){
+    g.beginPath(); g.arc(0, sr * by * 1.35, sr * 0.06, 0, TAU); g.fill();
+  }
+  /* веточки-руки */
+  g.strokeStyle = '#4a2f18'; g.lineWidth = Math.max(1, sr * 0.14); g.lineCap = 'round';
+  g.beginPath(); g.moveTo(-sr * 0.6, -sr * 1.3); g.lineTo(-sr * 1.25, -sr * 1.75); g.stroke();
+  g.beginPath(); g.moveTo( sr * 0.6, -sr * 1.3); g.lineTo( sr * 1.25, -sr * 1.8); g.stroke();
+  /* ведро на голове */
+  g.fillStyle = '#37455e';
+  g.fillRect(-sr * 0.34, -sr * 3.05, sr * 0.68, sr * 0.38);
+  g.restore();
+
+  g.setTransform(1, 0, 0, 1, 0, 0);
+}
+
+/* ============================================================
+   СНЕЖИНКИ: ИНИЦИАЛИЗАЦИЯ
+   ============================================================ */
+function newFlake(settled){
+  let x, y;
+  if (settled){
+    /* «Куча» на дне сферы */
+    const a = rand(0.35, Math.PI - 0.35);          // нижняя полуокружность
+    const d = Ri * rand(0.82, 0.985);
+    x = Math.cos(a) * d; y = Math.sin(a) * d;
+  } else {
+    /* Равномерно по диску верхней части */
+    const a = rand(0, TAU), d = Ri * Math.sqrt(Math.random()) * 0.92;
+    x = Math.cos(a) * d; y = Math.sin(a) * d - Ri * 0.15;
+  }
+  return { x, y, r: rand(1.0, 2.4) * S * 1.15,
+           vx: rand(-8, 8) * S, vy: rand(-6, 6) * S,
+           ph: rand(0, TAU), wf: rand(0.7, 1.7), a: rand(0.45, 0.95) };
+}
+function initFlakes(){
+  flakes = [];
+  for (let i = 0; i < FLAKES_N; i++) flakes.push(newFlake(i < FLAKES_N * 0.45));
+}
+
+/* ============================================================
+   ФИЗИКА СНЕЖИНОК
+   ------------------------------------------------------------
+   На каждую снежинку действуют:
+     1) гравитация            a.y += G
+     2) трение о воздух       v *= exp(-DRAG*dt)  -> терминальная скорость G/DRAG
+     3) лёгкая турбулентность (синусоидальный «ветерок»)
+     4) импульсы свайпа и встряхивания
+   Круглая коллизия (сердце ТЗ): если ||p|| > Ri - r, снежинка
+     выталкивается на границу, а скорость раскладывается на
+     нормальную и касательную составляющие:
+         v_n = (v · n) n ;  v_t = v - v_n
+         v'  = v_t * WALL_FRICTION - v_n * RESTITUTION
+     Нормальная составляющая отражается и гаснет (потеря скорости),
+     касательная почти сохраняется => угол падения = угол отражения,
+     но каждый удар о стекло забирает часть энергии.
+   ============================================================ */
+function physicsStep(dt, now){
+  /* вектор свайпа */
+  const pointerFresh = performance.now() - pointer.lastMove < 120;
+  const pSpeed = Math.hypot(pointer.vx, pointer.vy);
+  const swipeActive = pointerFresh && pSpeed > 40 &&
+                      Math.hypot(pointer.lx, pointer.ly) < R;
+
+  for (const f of flakes){
+    /* 1) гравитация + трение */
+    f.vy += GRAVITY * S * dt;
+    /* 2) турбулентность: индивидуальный «ветерок» + общее дыхание шара */
+    f.vx += (Math.sin(now * f.wf + f.ph) * 16 + Math.sin(now * 0.35) * 6) * S * dt;
+    f.vy += Math.sin(now * 0.27 + f.ph * 2) * 4 * S * dt;
+    /* 3) трение о воздух (экспоненциальное затухание скорости) */
+    const damp = Math.exp(-DRAG * dt);
+    f.vx *= damp; f.vy *= damp;
+
+    /* 4) свайп: разлёт от направления движения курсора */
+    if (swipeActive){
+      const dx = f.x - pointer.lx, dy = f.y - pointer.ly;
+      const d = Math.hypot(dx, dy);
+      if (d < SWIPE_R * S){
+        const falloff = 1 - d / (SWIPE_R * S);        // ближе — сильнее
+        const imp = Math.min(pSpeed, 1100) * falloff * 0.55 * S;
+        const ux = pointer.vx / pSpeed, uy = pointer.vy / pSpeed;
+        const rx = d > 0.001 ? dx / d : rand(-1, 1);  // радиальная составляющая
+        const ry = d > 0.001 ? dy / d : rand(-1, 1);
+        f.vx += (ux * 0.9 + rx * 0.5) * imp;
+        f.vy += (uy * 0.9 + ry * 0.5) * imp;
+      }
+    }
+
+    /* 5) интегрирование */
+    f.x += f.vx * dt;
+    f.y += f.vy * dt;
+
+    /* 6) КРУГЛАЯ КОЛЛИЗИЯ СО СТЕКЛОМ */
+    const lim = Ri - f.r;
+    const d = Math.hypot(f.x, f.y);
+    if (d > lim){
+      const nx = f.x / d, ny = f.y / d;               // внешняя нормаль
+      const pen = d - lim;
+      f.x -= nx * pen; f.y -= ny * pen;               // вытолкнуть на границу
+      const vn = f.vx * nx + f.vy * ny;               // нормальная скорость
+      if (vn > 0){
+        const vnx = vn * nx, vny = vn * ny;
+        if (vn > 110 * S){
+          /* Настоящий удар: отражение с потерей энергии.
+             Нормальная составляющая гасится (RESTITUTION),
+             касательная почти сохраняется (WALL_FRICTION):
+             угол падения = угол отражения, скорость падает. */
+          const vtx = f.vx - vnx, vty = f.vy - vny;
+          f.vx = vtx * WALL_FRICTION - vnx * RESTITUTION;
+          f.vy = vty * WALL_FRICTION - vny * RESTITUTION;
+        } else {
+          /* Скольжение по стеклу: снимаем только прижим,
+             касательную скорость сохраняем — иначе снежинки
+             «залипали» бы на стекле из-за трения каждый кадр */
+          f.vx -= vnx;
+          f.vy -= vny;
+        }
+      }
+    }
+
+    /* 7) успокоение на дне: снег копится на нижней кромке сферы */
+    if (f.y > Ri * 0.35 && Math.hypot(f.vx, f.vy) < SETTLE_V * S){
+      const sd = Math.exp(-5 * dt);
+      f.vx *= sd; f.vy *= sd;
+    }
+  }
+
+  /* Дым из трубы домика (когда в окне свет) */
+  if (lightsOn){
+    if (smoke.length < 5 && Math.random() < dt * 2.2){
+      smoke.push({ x: -R * 0.25, y: R * 0.06,          // труба домика
+                   r: rand(2, 4) * S, life: rand(2.5, 4), t: 0,
+                   dx: rand(-3, 3) * S, dy: -rand(7, 13) * S, ph: rand(0, TAU) });
+    }
+  }
+  for (let i = smoke.length - 1; i >= 0; i--){
+    const p = smoke[i];
+    p.t += dt; p.x += (p.dx + Math.sin(now * 1.5 + p.ph) * 4 * S) * dt;
+    p.y += p.dy * dt; p.r += dt * 3 * S;
+    if (p.t > p.life) smoke.splice(i, 1);
+  }
+}
+
+/* ============================================================
+   ВСТРЯХИВАНИЕ (кнопка, сильный свайп, гироскоп)
+   ============================================================ */
+function shakeGlobe(strength){
+  for (const f of flakes){
+    f.vx += rand(-1, 1) * 380 * S * strength;
+    f.vy -= (650 + rand(0, 400)) * S * strength;   // мощный импульс вверх
+  }
+  shakeT = 0;                                       // запустить дрожь шара
+  glassEl.classList.add('rattle');
+  setTimeout(() => glassEl.classList.remove('rattle'), 700);
+}
+
+/* Гироскоп: DeviceMotionEvent (на iOS нужен запрос разрешения) */
+function enableMotion(){
+  if (window.__motionOn) return;
+  if (typeof DeviceMotionEvent === 'undefined') return;
+  window.__motionOn = true;
+  const attach = () => window.addEventListener('devicemotion', onMotion);
+  if (typeof DeviceMotionEvent.requestPermission === 'function'){
+    DeviceMotionEvent.requestPermission()
+      .then(s => { if (s === 'granted') attach(); })
+      .catch(() => {});
+  } else attach();
+}
+function onMotion(e){
+  const a = e.acceleration;
+  if (!a || a.x === null) return;
+  const mag = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
+  const now = performance.now();
+  if (mag > 13 && now - lastMotionShake > 1400){    // настоящая тряска
+    lastMotionShake = now;
+    shakeGlobe(0.8);
+    playPentatonic(4, 0.05);
+  }
+}
+
+/* ============================================================
+   СВАЙП ПО ШАРУ
+   ============================================================ */
+const pointer = { lx: 0, ly: 0, vx: 0, vy: 0, t: 0, lastMove: -1e9, down: false };
+
+function localOf(e){ return { x: e.clientX - cx, y: e.clientY - cy }; }
+
+canvas.addEventListener('pointerdown', (e) => {
+  enableMotion();                                   // iOS: запрос в жесте
+  const l = localOf(e);
+  pointer.lx = l.x; pointer.ly = l.y;
+  pointer.vx = pointer.vy = 0; pointer.t = performance.now();
+  pointer.lastMove = performance.now();
+  pointer.down = true;
+
+  /* Интерактивные элементы: сначала луна, потом домик */
+  const m = MOON[moonState];
+  const mx = R * 0.42, my = -R * 0.44, mr = R * 0.13;
+  if (Math.hypot(l.x - mx, l.y - my) < mr * 1.5){
+    moonState = (moonState + 1) % MOON.length;
+    playPentatonic(1, 0.02);
+    return;
+  }
+  const hx = -R * 0.33, hy = R * 0.44;              // центр домика (локально)
+  if (Math.abs(l.x - hx) < R * 0.20 && l.y > hy - R * 0.42 && l.y < hy + R * 0.06){
+    lightsOn = !lightsOn;
+    playPentatonic(1, 0.02);
+  }
+});
+window.addEventListener('pointerup', () => { pointer.down = false; });
+
+canvas.addEventListener('pointermove', (e) => {
+  /* Мышь «мешает» снег даже без нажатия, палец — при касании */
+  if (e.pointerType !== 'mouse' && !pointer.down) return;
+  const l = localOf(e);
+  const t = performance.now();
+  const dt = (t - pointer.t) / 1000;
+  if (dt > 0.004 && dt < 0.3){
+    const ivx = clamp((l.x - pointer.lx) / dt, -2200, 2200);
+    const ivy = clamp((l.y - pointer.ly) / dt, -2200, 2200);
+    pointer.vx = lerp(pointer.vx, ivx, 0.55);
+    pointer.vy = lerp(pointer.vy, ivy, 0.55);
+  }
+  pointer.lx = l.x; pointer.ly = l.y;
+  pointer.t = t; pointer.lastMove = t;
+
+  /* Сильный свайп — тихий перезвон */
+  const sp = Math.hypot(pointer.vx, pointer.vy);
+  if (sp > 560 * S && Math.hypot(l.x, l.y) < R && t - lastSwipeSnd > 420){
+    lastSwipeSnd = t;
+    playPentatonic(2, 0.03);
+  }
+});
+
+/* ============================================================
+   ЗВУК: пентатоника без аудиофайлов
+   ============================================================ */
+let AC = null;
+function audioCtx(){
+  if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+const PENTA = [523.25, 587.33, 659.25, 783.99, 880.0];  // C5 D5 E5 G5 A5
+function note(ac, f, st, gain, dur){
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = 'sine'; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, st);
+  g.gain.exponentialRampToValueAtTime(gain, st + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
+  o.connect(g); g.connect(ac.destination);
+  o.start(st); o.stop(st + dur + 0.05);
+}
+function playPentatonic(count, gain){
+  let ac;
+  try{ ac = audioCtx(); }catch(err){ return; }
+  const t0 = ac.currentTime;
+  for (let i = 0; i < count; i++){
+    const f = PENTA[(Math.random() * PENTA.length) | 0];
+    note(ac, f, t0 + i * rand(0.05, 0.09), gain, rand(0.8, 1.4));
+  }
+}
+shakeBtn.addEventListener('click', () => {
+  enableMotion();
+  shakeGlobe(1.15);
+  playPentatonic(4, 0.05);
+  shakeBtn.classList.remove('shaking');
+  void shakeBtn.offsetWidth;
+  shakeBtn.classList.add('shaking');
+});
+
+/* ============================================================
+   СЕКРЕТ: 70% СНЕЖИНОК В ВЕРХНЕЙ ПОЛОВИНЕ
+   ============================================================ */
+function secretCheck(dt){
+  let up = 0;
+  for (const f of flakes) if (f.y < 0) up++;
+  const ratio = up / flakes.length;
+  if (ratio >= 0.7){
+    upTime += dt; downTime = 0;
+    if (!msgShown && upTime > 0.5){
+      msgShown = true; minShow = 4.5;
+      msgEl.classList.add('show');
+      playPentatonic(3, 0.04);
+    }
+  } else {
+    /* Короткие провалы ниже порога не сбрасывают накопление,
+       а плавно его уменьшают — снег «дрожит» у середины */
+    upTime = Math.max(0, upTime - dt * 1.2);
+    if (msgShown){
+      downTime += dt;
+      if (ratio < 0.5 && downTime > 1.8 && minShow <= 0){
+        msgShown = false;
+        msgEl.classList.remove('show');
+      }
+    }
+  }
+  if (msgShown) minShow -= dt;
+}
+
+/* ============================================================
+   ОТРИСОВКА
+   ============================================================ */
+/* Динамический слой: окно домика (свет) + дым */
+function drawHouseDynamics(now){
+  const hx = -R * 0.33, hy = R * 0.44, hh = R * 0.20;
+  if (lightsOn){
+    const wx = hx - R * 0.0, wy = hy - hh * 0.72 - R * 0.0425 * 0;
+    const wcx = hx, wcy = hy - hh * 0.72 + R * 0.0425;
+    /* тёплый ореол */
+    ctx.globalCompositeOperation = 'lighter';
+    let g = ctx.createRadialGradient(wcx, wcy, 0, wcx, wcy, R * 0.30);
+    const flick = 0.85 + 0.15 * Math.sin(now * 7.3);
+    g.addColorStop(0, 'rgba(255,196,110,' + (0.30 * flick).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(255,196,110,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(wcx, wcy, R * 0.30, 0, TAU); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    /* светящееся стекло */
+    const wg = ctx.createLinearGradient(wcx, wcy - R * 0.043, wcx, wcy + R * 0.043);
+    wg.addColorStop(0, '#fff3cf'); wg.addColorStop(1, '#ffbf5e');
+    ctx.fillStyle = wg;
+    ctx.fillRect(wcx - R * 0.055, wcy - R * 0.0425, R * 0.11, R * 0.085);
+    /* переплёт рамы */
+    ctx.strokeStyle = '#1c120a'; ctx.lineWidth = Math.max(1, R * 0.010);
+    ctx.strokeRect(wcx - R * 0.055, wcy - R * 0.0425, R * 0.11, R * 0.085);
+    ctx.beginPath();
+    ctx.moveTo(wcx, wcy - R * 0.0425); ctx.lineTo(wcx, wcy + R * 0.0425);
+    ctx.moveTo(wcx - R * 0.055, wcy); ctx.lineTo(wcx + R * 0.055, wcy);
+    ctx.stroke();
+    /* отсвет на снегу под окном */
+    const sp = ctx.createRadialGradient(wcx, hy + 2, 0, wcx, hy + 2, R * 0.22);
+    sp.addColorStop(0, 'rgba(255,196,110,0.16)');
+    sp.addColorStop(1, 'rgba(255,196,110,0)');
+    ctx.fillStyle = sp;
+    ctx.beginPath(); ctx.ellipse(wcx, hy + 2, R * 0.22, R * 0.07, 0, 0, TAU); ctx.fill();
+  }
+  /* дымки */
+  for (const p of smoke){
+    const k = p.t / p.life;
+    ctx.fillStyle = 'rgba(210,220,240,' + (0.22 * (1 - k)).toFixed(3) + ')';
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill();
+  }
+}
+
+/* Динамический слой: луна с фазой и цветом */
+function drawMoon(){
+  const st = MOON[moonState];
+  const mx = R * 0.42, my = -R * 0.44, mr = R * 0.13;
+  ctx.globalCompositeOperation = 'lighter';
+  const gl = ctx.createRadialGradient(mx, my, mr * 0.4, mx, my, mr * 3.2);
+  gl.addColorStop(0, 'rgba(' + st.rgb + ',0.40)');
+  gl.addColorStop(1, 'rgba(' + st.rgb + ',0)');
+  ctx.fillStyle = gl;
+  ctx.beginPath(); ctx.arc(mx, my, mr * 3.2, 0, TAU); ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+  /* диск с мягкой объёмной подсветкой */
+  const body = ctx.createRadialGradient(mx - mr * 0.3, my - mr * 0.3, mr * 0.2, mx, my, mr);
+  body.addColorStop(0, '#ffffff');
+  body.addColorStop(0.5, st.color);
+  body.addColorStop(1, 'rgba(' + st.rgb + ',0.55)');
+  ctx.fillStyle = body;
+  ctx.beginPath(); ctx.arc(mx, my, mr, 0, TAU); ctx.fill();
+  /* фаза: тень — тёмный круг, смещённый влево по мере «старения»,
+     обрезанный по диску луны, чтобы не заливать гало вокруг */
+  if (st.p > 0.02){
+    const off = (1 - st.p) * 2 * mr;
+    const shx = mx - off;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(mx, my, mr * 0.995, 0, TAU); ctx.clip();
+    const sh = ctx.createRadialGradient(shx, my, mr * 0.1, shx, my, mr * 1.25);
+    sh.addColorStop(0, 'rgba(11,17,36,0.96)');
+    sh.addColorStop(0.72, 'rgba(11,17,36,0.88)');
+    sh.addColorStop(1, 'rgba(11,17,36,0)');
+    ctx.fillStyle = sh;
+    ctx.fillRect(mx - mr, my - mr, 2 * mr, 2 * mr);
+    ctx.restore();
+  }
+}
+
+/* Деревянная подставка с гравировкой «ЗИМА 2025» */
+function drawBase(){
+  const bw = R * 1.30, bh = R * 0.30;
+  const topY = cy + R * 0.90;
+  /* тень на «полу» */
+  let g = ctx.createRadialGradient(cx, topY + bh * 0.85, 0, cx, topY + bh * 0.85, bw * 0.75);
+  g.addColorStop(0, 'rgba(0,0,0,0.5)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.ellipse(cx, topY + bh * 0.85, bw * 0.75, bh * 0.5, 0, 0, TAU); ctx.fill();
+  /* корпус из тёмного дерева */
+  const wood = ctx.createLinearGradient(0, topY, 0, topY + bh);
+  wood.addColorStop(0, '#5c3f27');
+  wood.addColorStop(0.45, '#46301d');
+  wood.addColorStop(1, '#26170d');
+  ctx.fillStyle = wood;
+  ctx.beginPath();
+  ctx.moveTo(cx - bw / 2, topY);
+  ctx.lineTo(cx + bw / 2, topY);
+  ctx.lineTo(cx + bw * 0.42, topY + bh);
+  ctx.lineTo(cx - bw * 0.42, topY + bh);
+  ctx.closePath(); ctx.fill();
+  /* боковые затемнения — цилиндричность */
+  const side = ctx.createLinearGradient(cx - bw / 2, 0, cx + bw / 2, 0);
+  side.addColorStop(0, 'rgba(0,0,0,0.5)');
+  side.addColorStop(0.18, 'rgba(0,0,0,0)');
+  side.addColorStop(0.82, 'rgba(0,0,0,0)');
+  side.addColorStop(1, 'rgba(0,0,0,0.5)');
+  ctx.fillStyle = side;
+  ctx.beginPath();
+  ctx.moveTo(cx - bw / 2, topY);
+  ctx.lineTo(cx + bw / 2, topY);
+  ctx.lineTo(cx + bw * 0.42, topY + bh);
+  ctx.lineTo(cx - bw * 0.42, topY + bh);
+  ctx.closePath(); ctx.fill();
+  /* волокна дерева */
+  ctx.strokeStyle = 'rgba(20,10,4,0.30)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 5; i++){
+    const y = topY + bh * (0.18 + i * 0.15);
+    ctx.beginPath();
+    ctx.moveTo(cx - bw * 0.44, y);
+    ctx.quadraticCurveTo(cx, y + rand(-2, 2), cx + bw * 0.44, y);
+    ctx.stroke();
+  }
+  /* верхний «воротник» — эллипс, в котором сидит шар */
+  g = ctx.createLinearGradient(0, topY - R * 0.09, 0, topY + R * 0.06);
+  g.addColorStop(0, '#31200f');
+  g.addColorStop(1, '#1a1006');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.ellipse(cx, topY, bw * 0.5, R * 0.085, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(190,150,95,0.4)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.ellipse(cx, topY, bw * 0.5, R * 0.085, 0, 0, TAU); ctx.stroke();
+  /* золотая линия */
+  ctx.strokeStyle = 'rgba(212,175,110,0.55)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cx - bw * 0.36, topY + bh * 0.72);
+  ctx.lineTo(cx + bw * 0.36, topY + bh * 0.72);
+  ctx.stroke();
+  /* гравировка: светлый оттиск выше + тёмный ниже = эффект выреза */
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '600 ' + Math.round(R * 0.115) + 'px "Cormorant Garamond", Georgia, serif';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = Math.round(R * 0.03) + 'px';
+  const ty = topY + bh * 0.40;
+  ctx.fillStyle = 'rgba(255,224,180,0.22)';
+  ctx.fillText('ЗИМА 2025', cx, ty - 1.5);
+  ctx.fillStyle = '#140b06';
+  ctx.fillText('ЗИМА 2025', cx, ty + 0.5);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+}
+
+/* Блики-звёздочки на стекле */
+const GLINTS = [{ a: -2.3, s: 1.9 }, { a: 0.8, s: 2.7 }];
+function drawGlints(now){
+  ctx.globalCompositeOperation = 'lighter';
+  for (const gl of GLINTS){
+    const gx = Math.cos(gl.a) * R * 0.90;
+    const gy = Math.sin(gl.a) * R * 0.90;
+    const al = 0.25 + 0.25 * Math.sin(now * gl.s);
+    ctx.strokeStyle = 'rgba(255,255,255,' + al.toFixed(3) + ')';
+    ctx.lineWidth = 1.2;
+    const rr = 5 * S;
+    ctx.beginPath();
+    ctx.moveTo(gx - rr, gy); ctx.lineTo(gx + rr, gy);
+    ctx.moveTo(gx, gy - rr); ctx.lineTo(gx, gy + rr);
+    ctx.stroke();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+/* ============================================================
+   ГЛАВНЫЙ ЦИКЛ
+   ============================================================ */
+let lastTs = 0;
+function frame(ts){
+  const now = ts / 1000;
+  const dt = lastTs ? Math.min(0.033, now - lastTs) : 0.016;
+  lastTs = now;
+
+  /* Физика */
+  physicsStep(dt, now);
+  secretCheck(dt);
+  updateBgSnow(dt, now);
+  if (shakeT < 1) shakeT += dt / 0.7;
+
+  /* Дрожь шара: затухающая синусоида, единая для canvas и CSS-стекла */
+  let ox = 0, oy = 0;
+  if (shakeT < 1){
+    const k = Math.exp(-shakeT * 4.5);
+    ox = Math.sin(shakeT * 34) * 10 * S * k;
+    oy = Math.cos(shakeT * 28) * 6 * S * k;
+  }
+  glassEl.style.transform = 'translate(' + ox.toFixed(2) + 'px,' + oy.toFixed(2) + 'px)';
+
+  /* ---- Фон ---- */
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+  for (const st of starsBg){
+    ctx.globalAlpha = 0.3 + 0.6 * (0.5 + 0.5 * Math.sin(now * st.sp + st.ph));
+    ctx.fillStyle = '#dfe8ff';
+    ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  drawBgSnow();
+
+  /* ---- Подставка и свет за шаром ---- */
+  ctx.fillStyle = glowGrad;
+  ctx.fillRect(cx - R * 2, cy - R * 2, R * 4, R * 4);
+  drawBase();
+
+  /* ---- Интерьер шара (с дрожью) ---- */
+  ctx.drawImage(interior, cx - R + ox, cy - R + oy, 2 * R, 2 * R);
+
+  /* Динамика внутри сферы — в клипе круга */
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx + ox, cy + oy, Ri, 0, TAU); ctx.clip();
+  ctx.translate(cx + ox, cy + oy);
+  drawHouseDynamics(now);
+  drawMoon();
+  /* Снежинки */
+  for (const f of flakes){
+    ctx.globalAlpha = f.a * 0.35;
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 2.1, 0, TAU); ctx.fill();
+    ctx.globalAlpha = f.a;
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+
+  drawGlints(now);
+
+  requestAnimationFrame(frame);
+}
+
+/* ---------- Старт ---------- */
+window.addEventListener('resize', resize);
+resize();
+initFlakes();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
