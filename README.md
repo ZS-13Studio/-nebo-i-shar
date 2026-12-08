@@ -28,11 +28,8 @@
 
 ## Запуск
 
-Файлы самодостаточны — можно просто открыть `index.html` в браузере. Чтобы корректно работали шрифты и localStorage, удобнее поднять локальный сервер:
-
-```bash
-python3 -m http.server 8000
-# затем открой http://localhost:8000/sky-wishes/ и http://localhost:8000/snow-globe/
+zs-13studio.github.io/-nebo-i-shar/sky-wishes
+zs-13studio.github.io/-nebo-i-shar/snow-globe
 ```
 
 ## Технологии
