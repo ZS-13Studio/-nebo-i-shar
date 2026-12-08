@@ -673,6 +673,7 @@ function playLaunchSound(giant){
   src.connect(bp); bp.connect(g2); g2.connect(ac.destination);
   src.start(t0);
 }
+
 /* Хрустальная искорка при клике по фонарику */
 function playSparkle(){
   let ac;
@@ -727,6 +728,48 @@ function launchWish(text, opts = {}){
       setTimeout(() => skyMsg.classList.remove('show'), 6500);
     }, 1400);
   }
+}
+
+/* ============================================================
+   ГОСТИ НЕБА: СЛУЧАЙНЫЕ ЖЕЛАНИЯ ПРИ ЗАГРУЗКЕ
+   ------------------------------------------------------------
+   При каждом открытии страницы в небо сами поднимаются
+   несколько фонариков с пожеланиями из этого котла. Они не
+   сохраняются в localStorage, не двигают счётчик и пасхалку —
+   просто делают небо живым. Клик по такому фонарику тоже
+   показывает текст.
+   ============================================================ */
+const DEMO_WISHES = [
+  'Счастья в новом году!',
+  'Мира, тепла и снега за окном',
+  'Пусть все близкие будут здоровы',
+  'Хочу увидеть северное сияние',
+  'Больше смеха и меньше тревог',
+  'Встретить рассвет на вершине горы',
+  'Пусть сбудется то, о чём молчу',
+  'Чтоб кот всегда спал на коленях',
+  'Мандаринов на весь год вперёд',
+  'Смелости начать новое',
+  'Настоящей метели и тёплого чая',
+  'Пусть звёзды сегодня будут ближе',
+  'Обнять всех, кого люблю'
+];
+
+function spawnAmbient(text, delayMs){
+  setTimeout(() => {
+    const now = performance.now() / 1000;
+    const w = {
+      id: uid(), text: text, giant: false,
+      nx: clamp(rand(0.10, 0.90) + rand(-0.05, 0.05), 0.05, 0.95),
+      ny: rand(0.10, 0.30),
+      phase: rand(0, Math.PI * 2),
+      omega: rand(1.0, 1.8),
+      scale: rand(0.85, 1.2),
+      T: rand(5.5, 8),
+      createdAt: Date.now()
+    };
+    lanterns.push(makeLantern(w, now, true));   // летит снизу, как обычный
+  }, delayMs);
 }
 
 /* ---------- Всплывающее желание ---------- */
@@ -858,6 +901,20 @@ resize();
 (function restoreSky(){
   const now = performance.now() / 1000;
   for (const w of store.wishes) lanterns.push(makeLantern(w, now, false));
+})();
+
+/* Случайный набор гостей неба: 5–7 фонариков, взлетают с паузами */
+(function seedAmbient(){
+  const pool = DEMO_WISHES.slice();
+  for (let i = pool.length - 1; i > 0; i--){          // тасование Фишера–Йетса
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  let delay = 1800;
+  for (const text of pool.slice(0, 5 + Math.floor(Math.random() * 3))){
+    spawnAmbient(text, delay);
+    delay += 1700 + Math.random() * 1700;
+  }
 })();
 requestAnimationFrame(frame);
 </script>
